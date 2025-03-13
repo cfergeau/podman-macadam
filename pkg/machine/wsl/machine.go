@@ -40,7 +40,7 @@ func unprovisionWSL(mc *vmconfigs.MachineConfig) error {
 }
 
 func unprovisionWSLByName(name string) error {
-	dist := env.WithPodmanPrefix(name)
+	dist := env.WithToolPrefix(name)
 	if err := terminateDist(dist); err != nil {
 		logrus.Error(err)
 	}
@@ -72,7 +72,7 @@ func provisionWSLDist(name string, imagePath string, prompt string) (string, err
 		return "", fmt.Errorf("could not create wsldist directory: %w", err)
 	}
 
-	dist := env.WithPodmanPrefix(name)
+	dist := env.WithToolPrefix(name)
 	fmt.Println(prompt)
 
 	// Run WSL import and analyze output for specific errors.
@@ -570,7 +570,7 @@ func unregisterDist(dist string) error {
 // systemd is running too. It returns true if both conditions are true.
 // False otherwise.
 func isRunning(name string) (bool, error) {
-	dist := env.WithPodmanPrefix(name)
+	dist := env.WithToolPrefix(name)
 	wsl, err := isWSLRunning(dist)
 	if err != nil {
 		return false, err

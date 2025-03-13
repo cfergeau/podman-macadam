@@ -100,7 +100,7 @@ func (w WSLStubber) Exists(name string) (bool, error) {
 	if !wutil.IsWSLInstalled() {
 		return false, nil
 	}
-	return isWSLExist(env.WithPodmanPrefix(name))
+	return isWSLExist(env.WithToolPrefix(name))
 }
 
 func (w WSLStubber) MountType() vmconfigs.VolumeMountType {
@@ -116,7 +116,7 @@ func (w WSLStubber) Remove(mc *vmconfigs.MachineConfig) ([]string, func() error,
 	// below if we wanted to hard error on the wsl unregister
 	// of the vm
 	wslRemoveFunc := func() error {
-		cmd := wutil.NewWSLCommand("--unregister", env.WithPodmanPrefix(mc.Name))
+		cmd := wutil.NewWSLCommand("--unregister", env.WithToolPrefix(mc.Name))
 		if err := runCmdPassThrough(cmd); err != nil {
 			return err
 		}
@@ -165,7 +165,7 @@ func (w WSLStubber) SetProviderAttrs(mc *vmconfigs.MachineConfig, opts define.Se
 	}
 
 	if opts.UserModeNetworking != nil && mc.WSLHypervisor.UserModeNetworking != *opts.UserModeNetworking {
-		dist := env.WithPodmanPrefix(mc.Name)
+		dist := env.WithToolPrefix(mc.Name)
 		if err := changeDistUserModeNetworking(dist, mc.ImagePath.GetPath(), *opts.UserModeNetworking); err != nil {
 			return fmt.Errorf("failure changing state of user-mode networking setting: %w", err)
 		}
@@ -223,7 +223,7 @@ func (w WSLStubber) PostStartNetworking(mc *vmconfigs.MachineConfig, noInfo bool
 }
 
 func (w WSLStubber) StartVM(mc *vmconfigs.MachineConfig) (func() error, func() error, error) {
-	dist := env.WithPodmanPrefix(mc.Name)
+	dist := env.WithToolPrefix(mc.Name)
 
 	// The bootstrap script waits for systemd to be up and running but most importantly
 	// starts a keep-alive process (sleep infinity) to avoid WSL auto-idling.
@@ -255,7 +255,7 @@ func (w WSLStubber) StopVM(mc *vmconfigs.MachineConfig, _ bool) error {
 		return err
 	}
 
-	dist := env.WithPodmanPrefix(mc.Name)
+	dist := env.WithToolPrefix(mc.Name)
 
 	// Stop user-mode networking if enabled
 	if err := stopUserModeNetworking(mc); err != nil {
@@ -343,7 +343,7 @@ func (w WSLStubber) StopHostNetworking(mc *vmconfigs.MachineConfig, _ define.VMT
 }
 
 func (w WSLStubber) UpdateSSHPort(mc *vmconfigs.MachineConfig, port int) error {
-	dist := env.WithPodmanPrefix(mc.Name)
+	dist := env.WithToolPrefix(mc.Name)
 
 	if err := wslInvoke(dist, "sh", "-c", fmt.Sprintf(changePort, port)); err != nil {
 		return fmt.Errorf("could not change SSH port for guest OS: %w", err)
