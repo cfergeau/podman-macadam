@@ -128,7 +128,7 @@ func startNetworking(mc *vmconfigs.MachineConfig, provider vmconfigs.VMProvider)
 	}
 
 	// Provider has its own networking code path (e.g. WSL)
-	if provider.UseProviderNetworkSetup() {
+	if provider.UseProviderNetworkSetup(mc) {
 		return "", 0, nil, provider.StartNetworking(mc, nil)
 	}
 
