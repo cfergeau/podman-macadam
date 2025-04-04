@@ -204,6 +204,10 @@ func (w WSLStubber) RequireExclusiveActive() bool {
 }
 
 func (w WSLStubber) PostStartNetworking(mc *vmconfigs.MachineConfig, noInfo bool) error {
+	if !mc.Capabilities.GetForwardSockets() {
+		return nil
+	}
+
 	socket, err := mc.APISocket()
 	if err != nil {
 		return err
@@ -262,12 +266,14 @@ func (w WSLStubber) StopVM(mc *vmconfigs.MachineConfig, _ bool) error {
 		logrus.Warnf("Could not cleanly stop user-mode networking: %v", err)
 	}
 
-	if err := machine.StopWinProxy(mc.Name, vmtype); err != nil {
-		logrus.Warnf("Could not stop API forwarding service (win-sshproxy.exe): %v", err)
-	}
+	if mc.Capabilities.GetForwardSockets() {
+		if err := machine.StopWinProxy(mc.Name, vmtype); err != nil {
+			logrus.Warnf("Could not stop API forwarding service (win-sshproxy.exe): %v", err)
+		}
 
-	if err := stopAndWaitSystemd(dist); err != nil {
-		return err
+		if err := stopAndWaitSystemd(dist); err != nil {
+			return err
+		}
 	}
 
 	return terminateDist(dist)
