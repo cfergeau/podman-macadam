@@ -20,13 +20,18 @@ func LocalhostSSH(username, identityPath, name string, sshPort int, inputArgs []
 	return localhostBuiltinSSH(username, identityPath, name, sshPort, inputArgs, true, os.Stdin)
 }
 
+// This ssh’es to a podman machine which is not listening on localhost but has its own IP
+func LocalhostSSHShellWithAddress(username, identityPath, name, address string, sshPort int, inputArgs []string) error {
+	return localhostNativeSSH(username, identityPath, name, address, sshPort, inputArgs, os.Stdin, false)
+}
+
 // LocalhostSSHShellForceTerm runs the native ssh shell client and forces a terminal (-t)
 func LocalhostSSHShellForceTerm(username, identityPath, name string, sshPort int, inputArgs []string) error {
-	return localhostNativeSSH(username, identityPath, name, sshPort, inputArgs, os.Stdin, true)
+	return localhostNativeSSH(username, identityPath, name, "localhost", sshPort, inputArgs, os.Stdin, true)
 }
 
 func LocalhostSSHShell(username, identityPath, name string, sshPort int, inputArgs []string) error {
-	return localhostNativeSSH(username, identityPath, name, sshPort, inputArgs, os.Stdin, false)
+	return localhostNativeSSH(username, identityPath, name, "localhost", sshPort, inputArgs, os.Stdin, false)
 }
 
 func LocalhostSSHSilent(username, identityPath, name string, sshPort int, inputArgs []string) error {
@@ -40,8 +45,11 @@ func LocalhostSSHWithStdin(username, identityPath, name string, sshPort int, inp
 // LocalhostSSHWithCtx is like LocalhostSSHSilent but accepts a context for cancellation.
 // It is intended for operations that need to be cancellable (e.g., readiness checks)
 // and should not be used for long-running commands where cancellation is not desired.
-func LocalhostSSHWithCtx(ctx context.Context, username, identityPath, name string, sshPort int, inputArgs []string) error {
-	return localhostBuiltinSSHWithCtx(ctx, username, identityPath, name, sshPort, inputArgs, false, nil)
+//
+// address *MUST* be a local address, either `localhost` for usermode
+// networking, or the address of a VM running locally for system networking.
+func LocalhostSSHWithCtx(ctx context.Context, username, identityPath, name, address string, sshPort int, inputArgs []string) error {
+	return localhostBuiltinSSHWithCtx(ctx, username, identityPath, name, address, sshPort, inputArgs, false, nil)
 }
 
 // LocalhostSSHCopy uses scp to copy files from/to a localhost machine using ssh.
@@ -76,16 +84,16 @@ func (w *sshDebugLogger) Write(p []byte) (int, error) {
 }
 
 func localhostBuiltinSSH(username, identityPath, name string, sshPort int, inputArgs []string, passOutput bool, stdin io.Reader) error {
-	return localhostBuiltinSSHWithCtx(context.Background(), username, identityPath, name, sshPort, inputArgs, passOutput, stdin)
+	return localhostBuiltinSSHWithCtx(context.Background(), username, identityPath, name, "localhost", sshPort, inputArgs, passOutput, stdin)
 }
 
-func localhostBuiltinSSHWithCtx(ctx context.Context, username, identityPath, name string, sshPort int, inputArgs []string, passOutput bool, stdin io.Reader) error {
+func localhostBuiltinSSHWithCtx(ctx context.Context, username, identityPath, name, address string, sshPort int, inputArgs []string, passOutput bool, stdin io.Reader) error {
 	config, err := createLocalhostConfig(username, identityPath) // WARNING: This MUST NOT be generalized to allow communication over untrusted networks.
 	if err != nil {
 		return err
 	}
 
-	client, err := ssh.Dial("tcp", fmt.Sprintf("localhost:%d", sshPort), config)
+	client, err := ssh.Dial("tcp", fmt.Sprintf("%s:%d", address, sshPort), config)
 	if err != nil {
 		return err
 	}
@@ -156,8 +164,8 @@ func createLocalhostConfig(user string, identityPath string) (*ssh.ClientConfig,
 	}, nil
 }
 
-func localhostNativeSSH(username, identityPath, name string, sshPort int, inputArgs []string, stdin io.Reader, forceTerm bool) error {
-	sshDestination := username + "@localhost"
+func localhostNativeSSH(username, identityPath, name, address string, sshPort int, inputArgs []string, stdin io.Reader, forceTerm bool) error {
+	sshDestination := username + "@" + address
 	port := strconv.Itoa(sshPort)
 	interactive := true
 
