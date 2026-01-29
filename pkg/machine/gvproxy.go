@@ -55,7 +55,7 @@ func CleanupGVProxy(f define.VMFile) error {
 }
 
 func cleanupGVProxy(proxyPID int, f define.VMFile) error {
-	if err := waitOnProcess(proxyPID); err != nil {
+	if err := waitOnProcess(proxyPID, "gvproxy"); err != nil {
 		return err
 	}
 	if err := removeGVProxyPIDFile(f); err != nil {
