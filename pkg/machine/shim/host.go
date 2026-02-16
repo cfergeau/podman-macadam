@@ -800,11 +800,6 @@ func startLocked(mc *vmconfigs.MachineConfig, mp vmconfigs.VMProvider, dirs *mac
 		machine.PrintRootlessWarning(mc.Name)
 	}
 
-	err = mp.PostStartNetworking(mc, opts.NoInfo)
-	if err != nil {
-		return err
-	}
-
 	stateF := func() (machineDefine.Status, error) {
 		return mp.State(mc, true)
 	}
@@ -820,6 +815,12 @@ func startLocked(mc *vmconfigs.MachineConfig, mp vmconfigs.VMProvider, dirs *mac
 			return fmt.Errorf("%s: ssh error: %w", msg, sshError)
 		}
 		return errors.New(msg)
+	}
+
+	// Start networking after VM readiness check to ensure SSH is working
+	err = mp.PostStartNetworking(mc, opts.NoInfo)
+	if err != nil {
+		return err
 	}
 
 	// this is a temporary solution to skip applying proxies for non-podman machines bc of a problem with bootc/macadam
