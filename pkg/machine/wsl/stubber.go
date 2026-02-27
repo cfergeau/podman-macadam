@@ -100,11 +100,13 @@ func (w WSLStubber) PrepareIgnition(_ *vmconfigs.MachineConfig, _ *ignition.Igni
 	return nil, nil
 }
 
-func (w WSLStubber) Exists(name string) (bool, error) {
+func (w WSLStubber) Exists(name string) (*bool, error) {
 	if !wutil.IsWSLInstalled() {
-		return false, nil
+		exists := false
+		return &exists, nil
 	}
-	return isWSLExist(env.WithToolPrefix(name))
+	exists, err := isWSLExist(env.WithToolPrefix(name))
+	return &exists, err
 }
 
 func (w WSLStubber) MountType() vmconfigs.VolumeMountType {
