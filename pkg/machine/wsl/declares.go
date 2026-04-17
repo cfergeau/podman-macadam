@@ -42,6 +42,10 @@ const bootstrap = `#!/bin/bash
 # "systemctl is-system-running" returns non-zero.
 timeout 60 systemctl is-system-running --wait >/dev/null 2>&1 || true
 
+# Sometimes we need to reassign ssh port, and we have to make sure sshd is running with it
+# https://github.com/crc-org/macadam/issues/368
+systemctl restart sshd
+
 # Trick to keep the WSL distribution alive or WSL idles it.
 nohup sleep infinity </dev/null >/dev/null 2>&1 &
 
