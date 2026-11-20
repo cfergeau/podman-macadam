@@ -81,11 +81,11 @@ func startHostForwarder(mc *vmconfigs.MachineConfig, provider vmconfigs.VMProvid
 	// add REST API services endpoint
 	serviceSocketPath, err := mc.GVProxyServiceSocket()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	serviceEndpoint, err := sockets.ToUnixURL(serviceSocketPath)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	cmd.AddServiceEndpoint(serviceEndpoint.String())
 
@@ -102,7 +102,7 @@ func startHostForwarder(mc *vmconfigs.MachineConfig, provider vmconfigs.VMProvid
 
 	c := cmd.Cmd(binary)
 	setGvproxyProcessAttributes(c)
-
+	runDir := dirs.RuntimeDir
 	gvProxyNotifier, err := machine.NewGvProxyNotifier(runDir.GetPath())
 	if err != nil {
 		return nil, fmt.Errorf("setting up gvproxy notification listener: %w", err)
