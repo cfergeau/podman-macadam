@@ -58,13 +58,13 @@ func startHostForwarder(mc *vmconfigs.MachineConfig, provider vmconfigs.VMProvid
 	// GvProxy PID file path is now derived
 	gvproxyPIDFile, err := machine.GetGVProxyPIDFile(mc, dirs)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	cmd.PidFile = gvproxyPIDFile.GetPath()
 
 	gvproxyLogFile, err := machine.GetGVProxyLogFile(mc, dirs)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	cmd.LogFile = gvproxyLogFile.GetPath()
 
