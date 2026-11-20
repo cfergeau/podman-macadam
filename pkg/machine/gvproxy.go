@@ -76,11 +76,3 @@ func GetGVProxyPIDFile(mc *vmconfigs.MachineConfig, dirs *define.MachineDirs) (*
 func GetGVProxyLogFile(mc *vmconfigs.MachineConfig, dirs *define.MachineDirs) (*define.VMFile, error) {
 	return dirs.RuntimeDir.AppendToNewVMFile(fmt.Sprintf("gvproxy-%s.log", mc.Name), nil)
 }
-
-func GetGVProxyPIDFile(mc *vmconfigs.MachineConfig, dirs *define.MachineDirs) (*define.VMFile, error) {
-	return dirs.RuntimeDir.AppendToNewVMFile(fmt.Sprintf("gvproxy-%s.pid", mc.Name), nil)
-}
-
-func GetGVProxyLogFile(mc *vmconfigs.MachineConfig, dirs *define.MachineDirs) (*define.VMFile, error) {
-	return dirs.RuntimeDir.AppendToNewVMFile(fmt.Sprintf("gvproxy-%s.log", mc.Name), nil)
-}
