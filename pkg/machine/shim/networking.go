@@ -190,7 +190,7 @@ func removeStaleAPISocket(mc *vmconfigs.MachineConfig, provider vmconfigs.VMProv
 	if err := sock.Delete(); err != nil {
 		// On WSL the socket belongs to win-sshproxy, which only serves the API
 		// (SSH does not go through it), so the machine is usable without it.
-		if provider.UseProviderNetworkSetup() { // WSL
+		if provider.UseProviderNetworkSetup(mc) { // WSL
 			logrus.Warnf("unable to remove stale API socket %q: %v", sock.GetPath(), err)
 			return nil
 		}
