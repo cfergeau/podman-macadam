@@ -32,7 +32,7 @@ func cleanupStaleHostForwarder(mc *vmconfigs.MachineConfig, provider vmconfigs.V
 		}
 		return nil
 	}
-	if provider.UseProviderNetworkSetup() {
+	if provider.UseProviderNetworkSetup(mc) {
 		return nil
 	}
 
