@@ -139,7 +139,7 @@ func CleanupStaleGVProxy(pipeName string, pidFile define.VMFile) error {
 // CleanupStaleWinProxy stops a win-sshproxy process left behind by an
 // externally stopped WSL VM when its named pipe and PID/TID file still exist.
 func CleanupStaleWinProxy(name string, vmtype define.VMType) error {
-	pipeName := env.WithPodmanPrefix(name)
+	pipeName := env.WithToolPrefix(name)
 	if PipeNameAvailable(pipeName, 0) {
 		return nil
 	}

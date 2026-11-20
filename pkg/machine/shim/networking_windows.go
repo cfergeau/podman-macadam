@@ -28,7 +28,7 @@ func setGvproxyProcessAttributes(c *exec.Cmd) {
 func cleanupStaleHostForwarder(mc *vmconfigs.MachineConfig, provider vmconfigs.VMProvider) error {
 	if provider.VMType() == define.WSLVirt {
 		if err := machine.CleanupStaleWinProxy(mc.Name, provider.VMType()); err != nil {
-			return fmt.Errorf("could not recover api proxy for %s: %w", env.WithPodmanPrefix(mc.Name), err)
+			return fmt.Errorf("could not recover api proxy for %s: %w", env.WithToolPrefix(mc.Name), err)
 		}
 		return nil
 	}
@@ -45,7 +45,7 @@ func cleanupStaleHostForwarder(mc *vmconfigs.MachineConfig, provider vmconfigs.V
 		return err
 	}
 
-	pipeName := env.WithPodmanPrefix(mc.Name)
+	pipeName := env.WithToolPrefix(mc.Name)
 	if err := machine.CleanupStaleGVProxy(pipeName, *pidFile); err != nil {
 		return fmt.Errorf("could not recover api proxy for %s: %w", pipeName, err)
 	}
