@@ -17,7 +17,7 @@ import (
 // and a port
 // TODO This should probably be taught about an machineconfig to reduce input
 func LocalhostSSH(username, identityPath, name string, sshPort int, inputArgs []string) error {
-	return localhostBuiltinSSH(username, identityPath, name, sshPort, inputArgs, true, os.Stdin)
+	return localhostBuiltinSSH(username, identityPath, name, "localhost", sshPort, inputArgs, true, os.Stdin)
 }
 
 func LocalhostSSHWithAddress(username, identityPath, name, address string, sshPort int, inputArgs []string) error {
@@ -45,11 +45,11 @@ func LocalhostSSHShell(username, identityPath, name string, sshPort int, inputAr
 }
 
 func LocalhostSSHSilent(username, identityPath, name string, sshPort int, inputArgs []string) error {
-	return localhostBuiltinSSH(username, identityPath, name, sshPort, inputArgs, false, nil)
+	return localhostBuiltinSSH(username, identityPath, name, "localhost", sshPort, inputArgs, false, nil)
 }
 
 func LocalhostSSHWithStdin(username, identityPath, name string, sshPort int, inputArgs []string, stdin io.Reader) error {
-	return localhostBuiltinSSH(username, identityPath, name, sshPort, inputArgs, true, stdin)
+	return localhostBuiltinSSH(username, identityPath, name, "localhost", sshPort, inputArgs, true, stdin)
 }
 
 // LocalhostSSHWithCtx is like LocalhostSSHSilent but accepts a context for cancellation.
@@ -93,8 +93,8 @@ func (w *sshDebugLogger) Write(p []byte) (int, error) {
 	return len(p), nil
 }
 
-func localhostBuiltinSSH(username, identityPath, name string, sshPort int, inputArgs []string, passOutput bool, stdin io.Reader) error {
-	return localhostBuiltinSSHWithCtx(context.Background(), username, identityPath, name, "localhost", sshPort, inputArgs, passOutput, stdin)
+func localhostBuiltinSSH(username, identityPath, name, address string, sshPort int, inputArgs []string, passOutput bool, stdin io.Reader) error {
+	return localhostBuiltinSSHWithCtx(context.Background(), username, identityPath, name, address, sshPort, inputArgs, passOutput, stdin)
 }
 
 func localhostBuiltinSSHWithCtx(ctx context.Context, username, identityPath, name, address string, sshPort int, inputArgs []string, passOutput bool, stdin io.Reader) error {
