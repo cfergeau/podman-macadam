@@ -293,7 +293,7 @@ func (h HyperVStubber) MountVolumesToVM(mc *vmconfigs.MachineConfig, _ bool) err
 	if !mc.CloudInit && mc.HyperVHypervisor.UserModeNetworking {
 
 		// GvProxy PID file path is now derived
-		gvproxyPidFile, err := machine.GetGVProxyPIDFile(mc, dirs)
+		gvproxyPIDFile, err := machine.GetGVProxyPIDFile(mc, dirs)
 		if err != nil {
 			return err
 		}
